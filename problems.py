@@ -119,7 +119,7 @@ class Gridworld:
 class Snake:
     """n x n Snake; State is like (body, food, alive); body is a tuple of cells and head first."""
 
-    def __init__(self, size=5, seed=0, foodReward=1.0, deathReward=-1.0, stepReward=-0.01):
+    def __init__(self, size=5, seed=0, foodReward=10.0, deathReward=-100.0, stepReward=-0.01):
         self.size = size
         self.foodReward = foodReward
         self.deathReward = deathReward
@@ -262,7 +262,6 @@ class SinglePlayerGame:
       while not self.problem.isTerminal() and moves < self.maxMoves:
          if self.stopAtScore is not None and self.problem.getScore() >= self.stopAtScore:
             break
-         move = self.player.getMove(self.problem)
          move = self.player.getMove(self.problem)
          totalReward += self.problem.doMove(move)
          moves += 1
