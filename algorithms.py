@@ -124,3 +124,47 @@ class DoubleQAgent(TabularQAgent):
         old = update.get(key, 0.0)
         update[key] = old + self.alpha * (target - old)
 
+
+class ApproxQAgent(TabularQAgent):
+    """Approximate Q-learning with linear features (Russell & Norvig, Section 21.4).
+    Instead of a table, Q(s, a) is a weighted sum of the problem's features:
+        Q(s, a) = sum over i of w_i * f_i(s, a)
+    After each move, every weight moves in proportion to its feature's value:
+        w_i <- w_i + alpha * (reward + gamma * max over a' of Q(s', a') - Q(s, a)) * f_i(s, a)
+    States with similar features share the same weights, so what it learns in one place applies
+    everywhere, including states it has never visited. The cost is that it cannot memorize the best
+    move for one particular state. featureNames limits which of the problem's features are used
+    (None means all of them). The learned weights are in self.weights."""
+
+    def __init__(self, alpha=0.01, gamma=0.99, epsilon=0.1, seed=None, featureNames=None):
+        super().__init__(alpha, gamma, epsilon, seed)
+        self.featureNames = featureNames
+        self.weights = {}
+        # Features depend only on (state, move), so they are cached to avoid recomputing them.
+        # The cache is cleared when it gets large, which only happens on Snake's huge state space.
+        self.cache = {}
+
+    def __str__(self):
+        return "Approximate Q-learning"
+
+    def features(self, problem, state, move):
+        key = (state, move)
+        feats = self.cache.get(key)
+        if feats is None:
+            feats = problem.getFeatures(state, move)
+            if self.featureNames is not None:
+                feats = {f: feats[f] for f in self.featureNames}
+            if len(self.cache) > 200000:
+                self.cache.clear()
+            self.cache[key] = feats
+        return feats
+
+    def getQ(self, problem, state, move):
+        return sum(self.weights.get(f, 0.0) * v for f, v in self.features(problem, state, move).items())
+
+    def learn(self, problem, state, move, reward, nextState):
+        target = reward + self.gamma * self.maxQ(problem, nextState)
+        feats = self.features(problem, state, move)
+        diff = target - sum(self.weights.get(f, 0.0) * v for f, v in feats.items())
+        for f, v in feats.items():
+            self.weights[f] = self.weights.get(f, 0.0) + self.alpha * diff * v
