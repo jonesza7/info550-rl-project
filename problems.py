@@ -245,13 +245,14 @@ class Game:
 class SinglePlayerGame:
    "Runs one game of a 1 player problem (gridworld or snake)"
 
-   def __init__(self, problem, player, verbose=True, maxMoves=None, delay=0.0, stopAtScore=None):
+   def __init__(self, problem, player, verbose=True, maxMoves=None, delay=0.0, stopAtScore=None, train=False):
       self.problem = problem
       self.player = player
       self.verbose = verbose
       self.maxMoves = maxMoves if maxMoves is not None else problem.maxSteps
       self.delay = delay
       self.stopAtScore = stopAtScore
+      self.train = train
 
    def playGame(self):
       self.problem.reset()
@@ -262,8 +263,12 @@ class SinglePlayerGame:
       while not self.problem.isTerminal() and moves < self.maxMoves:
          if self.stopAtScore is not None and self.problem.getScore() >= self.stopAtScore:
             break
+         state = self.problem.state
          move = self.player.getMove(self.problem)
-         totalReward += self.problem.doMove(move)
+         reward = self.problem.doMove(move)
+         totalReward += reward
+         if self.train:
+            self.player.learn(self.problem, state, move, reward, self.problem.state)
          moves += 1
          if self.verbose:
             print(f"Move {moves}: {move}")
