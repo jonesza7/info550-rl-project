@@ -36,3 +36,50 @@ class GreedyAgent:
         best = min(dists)
         return self.rng.choice([m for m, d in zip(legal, dists) if d == best])
 
+
+class TabularQAgent:
+    """Tabular Q-learning (Sutton & Barto, Ch. 6).
+    Keeps one value Q(s, a) for every state-move pair it has seen, in a dictionary, starting at 0.
+    After each move it updates:
+        Q(s, a) <- Q(s, a) + alpha * (reward + gamma * max over a' of Q(s', a') - Q(s, a))
+    so Q(s, a) moves toward "reward now plus discounted value of the best next move".
+    Moves are chosen epsilon-greedily: a random legal move with probability epsilon, otherwise the
+    legal move with the highest Q value, ties broken at random. Because every state has its own entry,
+    it can memorize the best move in each state, but it learns nothing about states it never visits."""
+
+    def __init__(self, alpha=0.1, gamma=0.99, epsilon=0.1, seed=None):
+        self.alpha = alpha
+        self.gamma = gamma
+        self.epsilon = epsilon
+        self.rng = random.Random(seed)
+        self.q = {}
+
+    def __str__(self):
+        return "Tabular Q-learning"
+
+    def getQ(self, problem, state, move):
+        return self.q.get((state, move), 0.0)
+
+    def bestMove(self, problem, state):
+        legal = problem.getLegalMoves(state)
+        values = [self.getQ(problem, state, m) for m in legal]
+        best = max(values)
+        return self.rng.choice([m for m, v in zip(legal, values) if v == best])
+
+    def maxQ(self, problem, state):
+        # A finished game has no future reward.
+        if problem.isTerminal(state):
+            return 0.0
+        return max(self.getQ(problem, state, m) for m in problem.getLegalMoves(state))
+
+    def getMove(self, problem):
+        state = problem.state
+        if self.rng.random() < self.epsilon:
+            return self.rng.choice(problem.getLegalMoves(state))
+        return self.bestMove(problem, state)
+
+    def learn(self, problem, state, move, reward, nextState):
+        target = reward + self.gamma * self.maxQ(problem, nextState)
+        old = self.getQ(problem, state, move)
+        self.q[(state, move)] = old + self.alpha * (target - old)
+
