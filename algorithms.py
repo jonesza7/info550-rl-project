@@ -83,3 +83,44 @@ class TabularQAgent:
         old = self.getQ(problem, state, move)
         self.q[(state, move)] = old + self.alpha * (target - old)
 
+
+class DoubleQAgent(TabularQAgent):
+    """Double Q-learning (van Hasselt, NeurIPS 2010). The algorithm from outside the course.
+    Standard Q-learning uses the same table both to pick the best next move and to score it. Any move
+    whose value happens to be overestimated gets picked and its inflated value gets copied backward,
+    so values drift upward (overestimation bias). Double Q-learning keeps two tables, A and B. On each
+    update it flips a coin to choose which table to update, picks the best next move using that table,
+    and scores that move using the other table:
+        A(s, a) <- A(s, a) + alpha * (reward + gamma * B(s', argmax over a' of A(s', a')) - A(s, a))
+    and the same with A and B swapped. Moves are chosen using A + B. Everything else matches
+    tabular Q-learning, so any difference in results comes from the two-table update."""
+
+    def __init__(self, alpha=0.1, gamma=0.99, epsilon=0.1, seed=None):
+        super().__init__(alpha, gamma, epsilon, seed)
+        self.qa = {}
+        self.qb = {}
+
+    def __str__(self):
+        return "Double Q-learning"
+
+    def getQ(self, problem, state, move):
+        key = (state, move)
+        return self.qa.get(key, 0.0) + self.qb.get(key, 0.0)
+
+    def learn(self, problem, state, move, reward, nextState):
+        if self.rng.random() < 0.5:
+            update, other = self.qa, self.qb
+        else:
+            update, other = self.qb, self.qa
+        if problem.isTerminal(nextState):
+            target = reward
+        else:
+            legal = problem.getLegalMoves(nextState)
+            values = [update.get((nextState, m), 0.0) for m in legal]
+            best = max(values)
+            bestNext = self.rng.choice([m for m, v in zip(legal, values) if v == best])
+            target = reward + self.gamma * other.get((nextState, bestNext), 0.0)
+        key = (state, move)
+        old = update.get(key, 0.0)
+        update[key] = old + self.alpha * (target - old)
+
