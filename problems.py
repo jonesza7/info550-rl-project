@@ -33,6 +33,11 @@ class Gridworld:
       self.maxSteps = 4 * size * size
       self.obstacles = self.makeObstacles(obstacleDensity, random.Random(seed))
       self.state = self.start
+      # Exploring starts: when randomStart is True, reset() puts the agent on a random open cell
+      # instead of the start cell. comparisons.py turns this on for training only.
+      self.randomStart = False
+      self.startRng = random.Random(seed)
+      self.openCells = [c for c in self.reachableCells() if c != self.goal]
 
    def inBounds(self, cell):
       return 0 <= cell[0] < self.size and 0 <= cell[1] < self.size
@@ -56,6 +61,19 @@ class Gridworld:
                queue.append(nxt)
       return False
    
+   def reachableCells(self):
+      """Every open cell the agent can walk to from the start cell (breadth-first search)."""
+      seen = {self.start}
+      queue = deque([self.start])
+      while queue:
+         cell = queue.popleft()
+         for move in moves:
+            nxt = stepCell(cell, move)
+            if self.isOpen(nxt) and nxt not in seen:
+               seen.add(nxt)
+               queue.append(nxt)
+      return sorted(seen)
+
    def makeObstacles(self, density, rng):
       cells = [(r, c) for r in range(self.size) for c in range(self.size)
                if (r, c) not in (self.start, self.goal)]
@@ -66,7 +84,10 @@ class Gridworld:
             return obstacles
 
    def reset(self):
-      self.state = self.start
+      if self.randomStart:
+         self.state = self.startRng.choice(self.openCells)
+      else:
+         self.state = self.start
       return self.state
    
    def getLegalMoves(self, state=None):
