@@ -137,6 +137,41 @@ class Gridworld:
          print(" ".join(row))
       print()
 
+   def getGoalDistance(self, state, move):
+      """Manhattan distance from the cell this move lands on to the goal. Used by the greedy agent."""
+      return manhattan(stepCell(state, move), self.goal)
+
+   def getFeatures(self, state, move):
+      """Features of taking this move from this state, for approximate Q-learning.
+      Every feature describes the cell the move lands on relative to the agent and the goal,
+      never the agent's absolute position, so learned weights carry over to any part of the board
+      and to any board size. All values fall between 0 and 1."""
+      span = self.size - 1
+      nxt = stepCell(state, move)
+      rowGap = abs(self.goal[0] - nxt[0])
+      colGap = abs(self.goal[1] - nxt[1])
+      openNbrs = sum(self.isOpen(stepCell(nxt, m)) for m in moves)
+      ahead = [stepCell(nxt, move)]
+      for _ in range(2):
+         ahead.append(stepCell(ahead[-1], move))
+      towardGoal = [m for m in moves if manhattan(stepCell(nxt, m), self.goal) < manhattan(nxt, self.goal)]
+      return {
+         "bias": 1.0,
+         "reachesGoal": float(nxt == self.goal),
+         "closerToGoal": float(manhattan(nxt, self.goal) < manhattan(state, self.goal)),
+         "goalDistance": (rowGap + colGap) / (2 * span),
+         "rowGap": rowGap / span,
+         "colGap": colGap / span,
+         "openNeighbors": openNbrs / 4,
+         "deadEnd": float(openNbrs == 1 and nxt != self.goal),
+         "blockedAhead": float(not self.isOpen(ahead[0])),
+         "obstaclesAhead": sum(not self.isOpen(c) for c in ahead) / 3,
+         "onEdge": float(nxt[0] in (0, span) or nxt[1] in (0, span)),
+         "alignedWithGoal": float(rowGap == 0 or colGap == 0),
+         "towardGoalBlocked": float(nxt != self.goal and
+                                    not any(self.isOpen(stepCell(nxt, m)) for m in towardGoal)),
+      }
+
 class Snake:
     """n x n Snake; State is like (body, food, alive); body is a tuple of cells and head first."""
 
