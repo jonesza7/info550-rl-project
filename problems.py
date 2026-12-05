@@ -270,6 +270,61 @@ class Snake:
             print(" ".join(row))
         print()
 
+    def getGoalDistance(self, state, move):
+        """Manhattan distance from where the head would land to the food. Used by the greedy agent."""
+        body, food, alive = state
+        return manhattan(stepCell(body[0], move), food)
+
+    def freeSpace(self, body):
+        """Number of cells the head can reach without crossing the body (the tail is ignored because it moves)."""
+        blocked = set(body[1:-1])
+        head = body[0]
+        seen = {head}
+        queue = deque([head])
+        while queue:
+            cell = queue.popleft()
+            for m in moves:
+                nxt = stepCell(cell, m)
+                if self.inBounds(nxt) and nxt not in blocked and nxt not in seen:
+                    seen.add(nxt)
+                    queue.append(nxt)
+        return len(seen) - 1
+
+    def getFeatures(self, state, move):
+        """Features of taking this move from this state, for approximate Q-learning.
+        Every feature is measured from the head's new position, so learned weights carry over
+        to any position and board size. All values fall between 0 and 1."""
+        body, food, alive = state
+        names = ["bias", "fatal", "eatsFood", "closerToFood", "foodDistance", "foodRowGap",
+                 "foodColGap", "freeSpace", "openNeighbors", "bodyAdjacent", "onEdge",
+                 "tailDistance", "length"]
+        if self.isFatal(body, food, move):
+            feats = dict.fromkeys(names, 0.0)
+            feats["bias"] = 1.0
+            feats["fatal"] = 1.0
+            return feats
+        span = self.size - 1
+        cells = self.size * self.size
+        newBody = self.nextBody(body, food, move)
+        head = newBody[0]
+        rest = set(newBody[1:])
+        nbrs = [stepCell(head, m) for m in moves]
+        return {
+            "bias": 1.0,
+            "fatal": 0.0,
+            "eatsFood": float(head == food),
+            "closerToFood": float(manhattan(head, food) < manhattan(body[0], food)),
+            "foodDistance": manhattan(head, food) / (2 * span),
+            "foodRowGap": abs(food[0] - head[0]) / span,
+            "foodColGap": abs(food[1] - head[1]) / span,
+            "freeSpace": self.freeSpace(newBody) / cells,
+            "openNeighbors": sum(self.inBounds(c) and c not in rest for c in nbrs) / 4,
+            "bodyAdjacent": sum(c in rest for c in nbrs) / 4,
+            "onEdge": float(head[0] in (0, span) or head[1] in (0, span)),
+            "tailDistance": manhattan(head, newBody[-1]) / (2 * span),
+            "length": len(newBody) / cells,
+        }
+
 class Game:
     def __init__(self, problem, pZero, pOne,verbose=True):
       self.problem = problem      
