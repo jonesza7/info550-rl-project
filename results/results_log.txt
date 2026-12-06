@@ -1,0 +1,131 @@
+
+=== Comparison 0: random and greedy baselines ===
+Saved results/baselines.csv
+game       size  agent             score    reward
+Gridworld     5  Random      0.62 ± 0.16     -0.08
+Gridworld     5  Greedy      0.87 ± 0.18      0.67
+Gridworld    10  Random      0.21 ± 0.05     -1.65
+Gridworld    10  Greedy      0.92 ± 0.16      0.59
+Gridworld    15  Random      0.07 ± 0.02     -2.86
+Gridworld    15  Greedy      0.89 ± 0.14      0.27
+Gridworld    20  Random      0.03 ± 0.02     -3.95
+Gridworld    20  Greedy      0.70 ± 0.18     -0.78
+Gridworld    30  Random      0.00 ± 0.00     -6.00
+Gridworld    30  Greedy      0.60 ± 0.20     -2.21
+Gridworld    40  Random      0.01 ± 0.02     -7.98
+Gridworld    40  Greedy      0.66 ± 0.15     -2.69
+Snake         3  Random      6.02 ± 0.17     15.92
+Snake         3  Greedy      6.51 ± 0.19     37.02
+Snake         4  Random      6.34 ± 0.60    -33.24
+Snake         4  Greedy      8.73 ± 0.50     -6.88
+Snake         5  Random      5.74 ± 0.35    -43.83
+Snake         5  Greedy     11.14 ± 0.95     11.07
+
+=== Comparison 1: approximate Q-learning feature weights ===
+
+Gridworld 20x20, 5 seeds, 1000 training episodes
+rank  feature             mean |w|    mean w  kept
+   1  colGap                 0.466    -0.466  yes
+   2  goalDistance           0.417    -0.417  yes
+   3  bias                   0.387     0.262  yes
+   4  rowGap                 0.369    -0.369  yes
+   5  reachesGoal            0.280     0.280  yes
+   6  onEdge                 0.109     0.090  yes
+   7  alignedWithGoal        0.105     0.007  yes
+   8  towardGoalBlocked      0.086    -0.086  yes
+   9  openNeighbors          0.077    -0.014  yes
+  10  closerToGoal           0.065     0.065  yes
+  11  deadEnd                0.045    -0.039  yes
+  12  obstaclesAhead         0.029    -0.009  yes
+  13  blockedAhead           0.025    -0.012  yes
+Saved results/feature_weights_gridworld.csv
+Predicted top 5: ['closerToGoal', 'goalDistance', 'openNeighbors', 'towardGoalBlocked', 'alignedWithGoal']
+Actual top 5 (excluding bias): ['colGap', 'goalDistance', 'rowGap', 'reachesGoal', 'onEdge']
+1 of 5 predictions in the actual top 5: ['goalDistance']
+Average score with all 13 features: 0.77 ± 0.39
+Average score with the 13 kept features: 0.77 ± 0.39
+Comparison 2 will use the 13 kept features.
+Saved results/feature_weights_gridworld.png
+
+Snake 4x4, 5 seeds, 2000 training episodes
+rank  feature             mean |w|    mean w  kept
+   1  freeSpace             72.937    72.937  yes
+   2  fatal                 59.834   -59.834  yes
+   3  bias                  40.866   -40.866  yes
+   4  length                30.888   -30.888  yes
+   5  eatsFood               8.670     8.670  yes
+   6  openNeighbors          1.602     1.602  DROPPED
+   7  tailDistance           0.921    -0.921  DROPPED
+   8  bodyAdjacent           0.797     0.174  DROPPED
+   9  onEdge                 0.790    -0.790  DROPPED
+  10  foodRowGap             0.718     0.420  DROPPED
+  11  closerToFood           0.684     0.684  DROPPED
+  12  foodDistance           0.505     0.461  DROPPED
+  13  foodColGap             0.503     0.503  DROPPED
+Saved results/feature_weights_snake.csv
+Predicted top 5: ['fatal', 'closerToFood', 'eatsFood', 'openNeighbors', 'foodDistance']
+Actual top 5 (excluding bias): ['freeSpace', 'fatal', 'length', 'eatsFood', 'openNeighbors']
+3 of 5 predictions in the actual top 5: ['fatal', 'eatsFood', 'openNeighbors']
+Average score with all 13 features: 9.69 ± 1.04
+Average score with the 5 kept features: 11.40 ± 0.21
+Comparison 2 will use the 5 kept features.
+Saved results/feature_weights_snake.png
+
+=== Comparison 2: learning agents across board sizes ===
+  finished Gridworld 5x5 Tabular Q
+  finished Gridworld 5x5 Approximate Q
+  finished Gridworld 5x5 Double Q
+  finished Gridworld 10x10 Tabular Q
+  finished Gridworld 10x10 Approximate Q
+  finished Gridworld 10x10 Double Q
+  finished Gridworld 15x15 Tabular Q
+  finished Gridworld 15x15 Approximate Q
+  finished Gridworld 15x15 Double Q
+  finished Gridworld 20x20 Tabular Q
+  finished Gridworld 20x20 Approximate Q
+  finished Gridworld 20x20 Double Q
+  finished Gridworld 30x30 Tabular Q
+  finished Gridworld 30x30 Approximate Q
+  finished Gridworld 30x30 Double Q
+  finished Gridworld 40x40 Tabular Q
+  finished Gridworld 40x40 Approximate Q
+  finished Gridworld 40x40 Double Q
+  finished Snake 3x3 Tabular Q
+  finished Snake 3x3 Approximate Q
+  finished Snake 3x3 Double Q
+  finished Snake 4x4 Tabular Q
+  finished Snake 4x4 Approximate Q
+  finished Snake 4x4 Double Q
+  finished Snake 5x5 Tabular Q
+  finished Snake 5x5 Approximate Q
+  finished Snake 5x5 Double Q
+Saved results/main_comparison.csv
+
+Gridworld: average evaluation score (± standard deviation over 5 seeds) after 1000 training episodes
+size         Tabular Q     Approximate Q          Double Q   leader
+   5      1.00 ±  0.00      0.96 ±  0.08      1.00 ±  0.00   tabular
+  10      1.00 ±  0.00      1.00 ±  0.00      0.98 ±  0.02   tie
+  15      0.78 ±  0.34      1.00 ±  0.00      0.22 ±  0.18   approximate
+  20      0.21 ±  0.25      0.77 ±  0.39      0.00 ±  0.00   approximate
+  30      0.00 ±  0.00      0.49 ±  0.44      0.00 ±  0.00   approximate
+  40      0.00 ±  0.00      0.00 ±  0.00      0.00 ±  0.00   tie
+Approximate Q-learning first takes the lead on Gridworld at 15x15.
+  Double Q minus tabular Q at 5x5: +0.00
+  Double Q minus tabular Q at 10x10: -0.02
+  Double Q minus tabular Q at 15x15: -0.56
+  Double Q minus tabular Q at 20x20: -0.21
+  Double Q minus tabular Q at 30x30: +0.00
+  Double Q minus tabular Q at 40x40: +0.00
+Saved results/main_gridworld.png
+
+Snake: average evaluation score (± standard deviation over 5 seeds) after 2000 training episodes
+size         Tabular Q     Approximate Q          Double Q   leader
+   3      6.77 ±  0.10      6.71 ±  0.09      6.53 ±  0.16   tabular
+   4      7.86 ±  0.54     11.40 ±  0.21      7.70 ±  0.82   approximate
+   5      7.09 ±  0.50     14.56 ±  0.80      6.44 ±  0.21   approximate
+Approximate Q-learning first takes the lead on Snake at 4x4.
+  Double Q minus tabular Q at 3x3: -0.24
+  Double Q minus tabular Q at 4x4: -0.16
+  Double Q minus tabular Q at 5x5: -0.65
+Saved results/main_snake.png
+Saved results/main_summary.csv
