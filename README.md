@@ -1,35 +1,44 @@
-## Project Template: AI Algorithm Comparison
+## Tabular vs. Approximate Q-Learning on Gridworld and Snake
 
-This repository serves as the template for your course project. Below is an explanation of the structure of the project and the purpose of each file. Your project must retain this basic structure. As you progress, you should add details about your specific project to this readme (e.g., Replace "This file will contain the implementations of the AI algorithms/agents used in your project" with "This file contains the implementations of the X, Y, and Z algorithms..."). 
+ISTA 450 / INFO 550 course project, Fall 2026. Compares tabular Q-learning, approximate Q-learning with linear features, and Double Q-learning (van Hasselt, 2010) on two one-player games at increasing board sizes, with random and greedy agents as baselines.
+
+- `python demo.py` shows every agent playing both games (about 15 seconds).
+- `python comparisons.py` runs every comparison in the report. Set `QUICK = True` at the top for a short test run. Results are saved in `results/`.
+
+The code uses only the Python standard library, NumPy, and matplotlib. OpenCV is imported only by the template's Tic-Tac-Toe display.
 
 ---
 
 ## Repository Structure
-The repository includes the following files:
 
-### 1. `algorithms.py`  
-This file will contain the implementations of the AI algorithms/agents used in your project.  
-- Ensure your code is well-documented with comments explaining each algorithm.
+### 1. `algorithms.py`
+Contains every agent. Each agent works on both problems through the shared problem interface, so there is one implementation of each algorithm. Each class has comments explaining its update rule.
+- `RandomAgent`: picks a random legal move (template code).
+- `GreedyAgent`: takes the legal move that lands closest to the goal (Gridworld) or the food (Snake). Baseline added from progress report feedback.
+- `TabularQAgent`: tabular Q-learning with an epsilon-greedy policy.
+- `DoubleQAgent`: Double Q-learning, the algorithm from outside the course. Keeps two tables; one picks the best next move and the other scores it.
+- `ApproxQAgent`: approximate Q-learning with a linear function of the problem's features. Can be limited to a subset of features.
 
-### 2. `comparisons.py`  
-This file will contain the code for performing comparisons between your selected algorithms.  
-- The file should be able to perform **all comparisons** described in your report when executed.  
-- **Recommended Feature:** Include a setting to run a subset of comparisons for testing purposes.  
+### 2. `comparisons.py`
+Runs all comparisons in the report. `compsToRun` selects which ones run, and `QUICK = True` runs a reduced version.
+- Comparison 0: random and greedy baselines at every board size.
+- Comparison 1: approximate Q-learning feature weights at Gridworld 20x20 and Snake 4x4, ranked by average magnitude and compared to the predictions in `PREDICTED_TOP5`. Low-weight features are dropped only if dropping them does not lower the score.
+- Comparison 2: tabular, approximate, and Double Q-learning at every board size with the same training budget over 5 seeds. Reports the first size at which approximate Q-learning takes the lead.
 
-### 3. `demo.py`  
-This file will provide a brief demonstration of your project.
+Settings: 1,000 training episodes for Gridworld and 2,000 for Snake; step size 0.1 (approximate Q-learning: 0.1 for Gridworld, 0.003 for Snake); discount 0.99; exploration rate 0.1 while training and 0.05 during evaluation; 20 evaluation games per trained agent. Gridworld training games start on random open cells (exploring starts); evaluation games start at the top-left cell.
 
-#### Submission Requirements:
-- **Progress Report:** Demonstrate *random agents* attempting to solve each problem.  
-- **Final Report:** Demonstrate *each algorithm* attempting to solve at least one problem.  
+### 3. `demo.py`
+Each agent plays one printed game of Gridworld 10x10 (40-move cap) and Snake 4x4 (stops at two apples or death). Learning agents train briefly before their game.
 
-#### Guidelines for Demonstrations:
-Keep the demonstrations concise but meaningful to highlight key behaviors. Some agent types (e.g., random agents) may struggle or fail to solve a problem. Some problems may take a long time to complete (e.g., a full game of chess). In such cases, you should cut off the demonstration after a representative sample of the agent's behavior and problem mechanics has been shown. 
+### 4. `problems.py`
+- `Gridworld`: NxN grid, start top-left, goal bottom-right, 15% of cells blocked by seeded random obstacles, always solvable. Rewards: +1 for reaching the goal, -0.01 per move. Moves into walls and obstacles are not offered.
+- `Snake`: NxN board with a length-2 snake starting in the center. Rewards: +10 per apple, -100 for dying, -0.01 per move. Fatal moves are excluded whenever a safe move exists.
+- Both problems provide `getFeatures(state, move)` (13 features, all measured relative to the agent's position and scaled from 0 to 1) and `getGoalDistance(state, move)` for the greedy agent.
+- `SinglePlayerGame` runs one game. With `train=True`, it calls the agent's `learn` method after every move.
+- The template's `Game` and `TicTacToe` are retained.
 
-### 4. `problems.py`  
-This file will contain the implementation of the problems you are solving with your AI algorithms.  
-- Ensure that the problems are clearly defined and modular, so the algorithms can be easily tested on each.  
-- For the **progress report**, this file should be fully implemented and require no major edits afterward.
+### 5. `results/`
+CSV files and plots written by `comparisons.py`.
 
 ---
 
