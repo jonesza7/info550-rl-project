@@ -31,8 +31,8 @@ QUICK = False
 
 # Fill these in BEFORE running comparison 1: the five features you expect to get the largest weights.
 PREDICTED_TOP5 = {
-    "Gridworld": [],
-    "Snake": [],
+    "Gridworld": ["closerToGoal", "goalDistance", "openNeighbors", "towardGoalBlocked", "alignedWithGoal"],
+    "Snake": ["fatal", "closerToFood", "eatsFood", "openNeighbors", "foodDistance"],
 }
 
 GAMES = {
